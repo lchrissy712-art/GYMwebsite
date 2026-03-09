@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AbbaQueens | Rule Your Fitness Kingdom</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'neon-pink': '#FF006E',
+                        'electric-purple': '#8338EC',
+                        'hot-magenta': '#FF10F0',
+                        'cyber-yellow': '#FFBE0B',
+                        'electric-cyan': '#00F5FF',
+                        'deep-void': '#0a0a0f',
+                        'midnight': '#12121a',
+                        'queen-gold': '#FFD700',
+                    },
+                    fontFamily: {
+                        display: ['"Orbitron"', 'sans-serif'],
+                        body: ['"Rajdhani"', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'float': 'float 3s ease-in-out infinite',
+                        'shimmer': 'shimmer 2s linear infinite',
+                        'bounce-slow': 'bounce 3s infinite',
+                    },
+                    keyframes: {
+                        glow: {
+                            '0%': { boxShadow: '0 0 5px #FF006E, 0 0 10px #FF006E, 0 0 15px #FF006E' },
+                            '100%': { boxShadow: '0 0 10px #FF006E, 0 0 20px #FF006E, 0 0 30px #FF006E' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '-200% 0' },
+                            '100%': { backgroundPosition: '200% 0' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0a0a0f;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #FF006E, #8338EC);
+            border-radius: 6px;
+            border: 2px solid #0a0a0f;
+        }
+
+        /* Neon Text Effect */
+        .neon-text {
+            text-shadow: 0 0 10px currentColor,
+                         0 0 20px currentColor,
+                         0 0 40px currentColor,
+                         0 0 80px currentColor;
+        }
+        
+        .neon-text-pink {
+            color: #FF006E;
+            text-shadow: 0 0 10px #FF006E,
+                         0 0 20px #FF006E,
+                         0 0 40px #FF006E;
+        }
+
+        .neon-border {
+            box-shadow: 0 0 5px #FF006E,
+                        0 0 10px #FF006E,
+                        inset 0 0 5px #FF006E;
+        }
+
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #FF006E 0%, #8338EC 50%, #00F5FF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Glassmorphism with Neon */
+        .glass-neon {
+            background: rgba(18, 18, 26, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 0, 110, 0.3);
+            box-shadow: 0 0 20px rgba(255, 0, 110, 0.2);
+        }
+
+        /* Grid Background */
+        .cyber-grid {
+            background-image: 
+                linear-gradient(rgba(255, 0, 110, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 0, 110, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            position: relative;
+        }
+        
+        .cyber-grid::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 50% 50%, transparent 0%, #0a0a0f 100%);
+        }
+
+        /* Card Hover Effects */
+        .queen-card {
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .queen-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: #FF006E;
+            box-shadow: 0 0 30px rgba(255, 0, 110, 0.4);
+        }
+
+        /* Button Styles */
+        .btn-neon {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        .btn-neon::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.5s;
+        }
+        .btn-neon:hover::before {
+            left: 100%;
+        }
+
+        /* Loader */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #0a0a0f;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .loader-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, #FF006E, #8338EC, #00F5FF, #FF006E);
+            background-size: 300% 100%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 3s linear infinite;
+        }
+
+        /* Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Floating Orbs */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.6;
+            z-index: 0;
+            animation: float 10s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="font-body antialiased">
+
+    <!-- Loader -->
+    <div id="loader">
+        <div class="loader-text mb-4">ABBAQUEENS</div>
+        <div class="w-48 h-1 bg-gray-800 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-neon-pink to-electric-purple animate-[shimmer_2s_infinite]"></div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 py-4 px-4 lg:px-8">
+        <div class="max-w-7xl mx-auto glass-neon rounded-2xl px-6 py-4">
+            <div class="flex justify-between items-center">
+                <a href="#" class="font-display text-2xl lg:text-3xl font-black tracking-wider flex items-center gap-2 group">
+                    <span class="text-neon-pink group-hover:animate-pulse">♛</span>
+                    <span class="gradient-text">ABBAQUEENS</span>
+                </a>
+                
+                <div class="hidden lg:flex items-center gap-8">
+                    <a href="#home" class="text-gray-300 hover:text-neon-pink font-bold tracking-widest text-sm uppercase transition-colors">Home</a>
+                    <a href="#facilities" class="text-gray-300 hover:text-neon-pink font-bold tracking-widest text-sm uppercase transition-colors">Kingdom</a>
+                    <a href="#services" class="text-gray-300 hover:text-neon-pink font-bold tracking-widest text-sm uppercase transition-colors">Power</a>
+                    <a href="#plans" class="text-gray-300 hover:text-neon-pink font-bold tracking-widest text-sm uppercase transition-colors">Crown</a>
+                    <a href="#contact" class="px-6 py-2 bg-neon-pink text-white rounded-full font-bold text-sm hover:bg-hot-magenta transition-all shadow-[0_0_20px_rgba(255,0,110,0.5)] hover:shadow-[0_0_30px_rgba(255,0,110,0.8)] btn-neon">
+                        JOIN THE QUEENDOM
+                    </a>
+                </div>
+
+                <button id="mobile-menu-btn" class="lg:hidden text-neon-pink text-2xl">
+                    <i class="fa-solid fa-bars-staggered"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden absolute top-full left-4 right-4 mt-2 glass-neon rounded-2xl p-6 lg:hidden">
+            <div class="flex flex-col gap-4">
+                <a href="#home" class="text-white font-bold py-2 border-b border-gray-800">HOME</a>
+                <a href="#facilities" class="text-white font-bold py-2 border-b border-gray-800">KINGDOM</a>
+                <a href="#services" class="text-white font-bold py-2 border-b border-gray-800">POWER</a>
+                <a href="#plans" class="text-white font-bold py-2 border-b border-gray-800">CROWN</a>
+                <a href="#contact" class="text-neon-pink font-bold py-2">JOIN NOW</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center overflow-hidden cyber-grid pt-20">
+        <!-- Animated Orbs -->
+        <div class="orb w-96 h-96 bg-neon-pink top-0 left-0 -translate-x-1/2 -translate-y-1/2"></div>
+        <div class="orb w-80 h-80 bg-electric-purple bottom-0 right-0 translate-x-1/3 translate-y-1/3 animation-delay-2000"></div>
+        <div class="orb w-64 h-64 bg-cyber-yellow top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-30"></div>
+
+        <div class="container mx-auto px-6 lg:px-12 relative z-10 text-center">
+            <div class="inline-block mb-6 px-4 py-1 rounded-full border border-neon-pink bg-neon-pink/10 backdrop-blur-sm">
+                <span class="text-neon-pink font-bold text-xs tracking-[0.3em] uppercase animate-pulse">Women Only • No Limits</span>
+            </div>
+            
+            <h1 class="font-display text-5xl md:text-7xl lg:text-9xl font-black mb-6 leading-none tracking-tighter">
+                <span class="block text-white reveal">RULE YOUR</span>
+                <span class="block gradient-text reveal" style="transition-delay: 0.2s;">BODY</span>
+                <span class="block text-white reveal" style="transition-delay: 0.4s;">OWN YOUR</span>
+                <span class="block neon-text-pink reveal" style="transition-delay: 0.6s;">POWER</span>
+            </h1>
+
+            <p class="text-gray-400 text-lg md:text-xl max-w-2xl mx-auto mb-10 font-light reveal" style="transition-delay: 0.8s;">
+                Step into the kingdom where strength meets sisterhood. 
+                <span class="text-neon-pink font-bold">AbbaQueens</span> is not just a gym—it's your throne.
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center reveal" style="transition-delay: 1s;">
+                <button onclick="document.getElementById('plans').scrollIntoView()" class="group relative px-8 py-4 bg-neon-pink text-white font-bold rounded-full overflow-hidden shadow-[0_0_30px_rgba(255,0,110,0.6)] hover:shadow-[0_0_50px_rgba(255,0,110,0.8)] transition-all btn-neon">
+                    <span class="relative z-10 flex items-center gap-2">
+                        CLAIM YOUR THRONE <i class="fa-solid fa-crown group-hover:rotate-12 transition-transform"></i>
+                    </span>
+                </button>
+                <button onclick="document.getElementById('facilities').scrollIntoView()" class="px-8 py-4 border-2 border-electric-purple text-electric-purple font-bold rounded-full hover:bg-electric-purple hover:text-white transition-all">
+                    EXPLORE THE KINGDOM
+                </button>
+            </div>
+
+            <!-- Stats -->
+            <div class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto reveal" style="transition-delay: 1.2s;">
+                <div class="text-center">
+                    <div class="font-display text-4xl font-black text-cyber-yellow mb-1">24/7</div>
+                    <div class="text-xs text-gray-500 uppercase tracking-widest">Royal Access</div>
+                </div>
+                <div class="text-center">
+                    <div class="font-display text-4xl font-black text-neon-pink mb-1">1000+</div>
+                    <div class="text-xs text-gray-500 uppercase tracking-widest">Queens Strong</div>
+                </div>
+                <div class="text-center">
+                    <div class="font-display text-4xl font-black text-electric-cyan mb-1">50+</div>
+                    <div class="text-xs text-gray-500 uppercase tracking-widest">Classes Weekly</div>
+                </div>
+                <div class="text-center">
+                    <div class="font-display text-4xl font-black text-electric-purple mb-1">∞</div>
+                    <div class="text-xs text-gray-500 uppercase tracking-widest">Potential</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce-slow">
+            <i class="fa-solid fa-chevron-down text-neon-pink text-2xl"></i>
+        </div>
+    </section>
+
+    <!-- Facilities Section -->
+    <section id="facilities" class="py-24 bg-midnight relative overflow-hidden">
+        <div class="container mx-auto px-6 lg:px-12">
+            <div class="text-center mb-16 reveal">
+                <span class="text-neon-pink font-bold tracking-[0.3em] text-sm uppercase">The Kingdom</span>
+                <h2 class="font-display text-4xl md:text-6xl font-black mt-2 mb-4">
+                    YOUR <span class="gradient-text">PLAYGROUND</span>
+                </h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">
+                    Every zone designed to unleash your inner warrior. No boys allowed—just pure, unfiltered queen energy.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-8 items-center">
+                <!-- Interactive Tabs -->
+                <div class="space-y-4 reveal">
+                    <button class="facility-btn active w-full group relative overflow-hidden rounded-2xl p-6 text-left transition-all border-2 border-neon-pink bg-neon-pink/10" data-target="iron-throne">
+                        <div class="absolute inset-0 bg-gradient-to-r from-neon-pink/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <div class="relative z-10 flex items-center justify-between">
+                            <div>
+                                <h3 class="font-display text-2xl font-bold text-white mb-1">IRON THRONE</h3>
+                                <p class="text-gray-400 text-sm">Heavy Lifting & Powerlifting</p>
+                            </div>
+                            <i class="fa-solid fa-dumbbell text-3xl text-neon-pink group-hover:scale-110 transition-transform"></i>
+                        </div>
+                    </button>
+
+                    <button class="facility-btn w-full group relative overflow-hidden rounded-2xl p-6 text-left transition-all border border-gray-800 hover:border-electric-purple bg-gray-900/50" data-target="cardio-arena">
+                        <div class="absolute inset-0 bg-gradient-to-r from-electric-purple/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <div class="relative z-10 flex items-center justify-between">
+                            <div>
+                                <h3 class="font-display text-2xl font-bold text-white mb-1">CARDIO ARENA</h3>
+                                <p class="text-gray-400 text-sm">HIIT & Endurance Training</p>
+                            </div>
+                            <i class="fa-solid fa-bolt text-3xl text-electric-purple group-hover:scale-110 transition-transform"></i>
+                        </div>
+                    </button>
+
+                    <button class="facility-btn w-full group relative overflow-hidden rounded-2xl p-6 text-left transition-all border border-gray-800 hover:border-cyber-yellow bg-gray-900/50" data-target="zen-chamber">
+                        <div class="absolute inset-0 bg-gradient-to-r from-cyber-yellow/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <div class="relative z-10 flex items-center justify-between">
+                            <div>
+                                <h3 class="font-display text-2xl font-bold text-white mb-1">ZEN CHAMBER</h3>
+                                <p class="text-gray-400 text-sm">Yoga & Recovery</p>
+                            </div>
+                            <i class="fa-solid fa-spa text-3xl text-cyber-yellow group-hover:scale-110 transition-transform"></i>
+                        </div>
+                    </button>
+
+                    <button class="facility-btn w-full group relative overflow-hidden rounded-2xl p-6 text-left transition-all border border-gray-800 hover:border-electric-cyan bg-gray-900/50" data-target="beauty-lab">
+                        <div class="absolute inset-0 bg-gradient-to-r from-electric-cyan/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <div class="relative z-10 flex items-center justify-between">
+                            <div>
+                                <h3 class="font-display text-2xl font-bold text-white mb-1">BEAUTY LAB</h3>
+                                <p class="text-gray-400 text-sm">Recovery & Glam Station</p>
+                            </div>
+                            <i class="fa-solid fa-wand-magic-sparkles text-3xl text-electric-cyan group-hover:scale-110 transition-transform"></i>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Display Area -->
+                <div class="relative h-[500px] rounded-3xl overflow-hidden border-2 border-gray-800 shadow-[0_0_50px_rgba(255,0,110,0.2)] reveal">
+                    <div id="iron-throne" class="facility-content absolute inset-0 transition-all duration-500 opacity-100 z-10">
+                        <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" class="w-full h-full object-cover" alt="Weight Room">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                        <div class="absolute bottom-0 left-0 p-8">
+                            <h3 class="font-display text-3xl font-bold text-neon-pink mb-2 neon-text-pink">IRON THRONE</h3>
+                            <p class="text-white max-w-md">Squat racks, deadlift platforms, and free weights heavy enough to build a dynasty. This is where queens are forged.</p>
+                        </div>
+                    </div>
+                    
+                    <div id="cardio-arena" class="facility-content absolute inset-0 transition-all duration-500 opacity-0 z-0">
+                        <img src="https://images.unsplash.com/photo-1593079831268-3381b0db4a77?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" class="w-full h-full object-cover" alt="Cardio">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                        <div class="absolute bottom-0 left-0 p-8">
+                            <h3 class="font-display text-3xl font-bold text-electric-purple mb-2" style="text-shadow: 0 0 20px #8338EC;">CARDIO ARENA</h3>
+                            <p class="text-white max-w-md">Treadmills with immersive screens, assault bikes, and battle ropes. Sweat like your crown depends on it.</p>
+                        </div>
+                    </div>
+
+                    <div id="zen-chamber" class="facility-content absolute inset-0 transition-all duration-500 opacity-0 z-0">
+                        <img src="https://images.unsplash.com/photo-1599901860904-17e6ed7083a0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" class="w-full h-full object-cover" alt="Yoga">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                        <div class="absolute bottom-0 left-0 p-8">
+                            <h3 class="font-display text-3xl font-bold text-cyber-yellow mb-2" style="text-shadow: 0 0 20px #FFBE0B;">ZEN CHAMBER</h3>
+                            <p class="text-white max-w-md">Infrared heated yoga, meditation pods, and stretching zones. Find your center before you conquer.</p>
+                        </div>
+                    </div>
+
+                    <div id="beauty-lab" class="facility-content absolute inset-0 transition-all duration-500 opacity-0 z-0">
+                        <img src="https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" class="w-full h-full object-cover" alt="Spa">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                        <div class="absolute bottom-0 left-0 p-8">
+                            <h3 class="font-display text-3xl font-bold text-electric-cyan mb-2" style="text-shadow: 0 0 20px #00F5FF;">BEAUTY LAB</h3>
+                            <p class="text-white max-w-md">Cryotherapy, red light therapy, and glam stations. Look as fierce as you feel.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-24 bg-deep-void relative">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,0,110,0.1),transparent_70%)]"></div>
+        
+        <div class="container mx-auto px-6 lg:px-12 relative z-10">
+            <div class="flex flex-col lg:flex-row justify-between items-end mb-16 reveal">
+                <div>
+                    <span class="text-cyber-yellow font-bold tracking-[0.3em] text-sm uppercase">Royal Services</span>
+                    <h2 class="font-display text-4xl md:text-6xl font-black mt-2">
+                        POWER <span class="text-neon-pink neon-text-pink">UP</span>
+                    </h2>
+                </div>
+                <p class="text-gray-400 max-w-md mt-4 lg:mt-0 text-lg">
+                    We don't just offer equipment—we offer transformation. Every service designed to elevate your queendom.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Service 1 -->
+                <div class="queen-card bg-gray-900/50 backdrop-blur p-8 rounded-3xl relative overflow-hidden group reveal">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-neon-pink/20 rounded-full blur-3xl group-hover:bg-neon-pink/40 transition-all"></div>
+                    <div class="w-16 h-16 bg-neon-pink/20 rounded-2xl flex items-center justify-center text-neon-pink text-3xl mb-6 group-hover:scale-110 transition-transform border border-neon-pink/30">
+                        <i class="fa-solid fa-user-ninja"></i>
+                    </div>
+                    <h3 class="font-display text-xl font-bold mb-3 text-white">ROYAL TRAINERS</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-4">Elite female coaches who understand your body. Personalized programs that actually work.</p>
+                    <a href="#" class="text-neon-pink text-sm font-bold flex items-center gap-2 group-hover:gap-3 transition-all">Learn More <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <!-- Service 2 -->
+                <div class="queen-card bg-gray-900/50 backdrop-blur p-8 rounded-3xl relative overflow-hidden group reveal" style="transition-delay: 100ms;">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-electric-purple/20 rounded-full blur-3xl group-hover:bg-electric-purple/40 transition-all"></div>
+                    <div class="w-16 h-16 bg-electric-purple/20 rounded-2xl flex items-center justify-center text-electric-purple text-3xl mb-6 group-hover:scale-110 transition-transform border border-electric-purple/30">
+                        <i class="fa-solid fa-fire-flame-curved"></i>
+                    </div>
+                    <h3 class="font-display text-xl font-bold mb-3 text-white">QUEEN CLASSES</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-4">From twerk fitness to boxing. High-energy group sessions that feel like parties.</p>
+                    <a href="#" class="text-electric-purple text-sm font-bold flex items-center gap-2 group-hover:gap-3 transition-all">Learn More <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <!-- Service 3 -->
+                <div class="queen-card bg-gray-900/50 backdrop-blur p-8 rounded-3xl relative overflow-hidden group reveal" style="transition-delay: 200ms;">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-cyber-yellow/20 rounded-full blur-3xl group-hover:bg-cyber-yellow/40 transition-all"></div>
+                    <div class="w-16 h-16 bg-cyber-yellow/20 rounded-2xl flex items-center justify-center text-cyber-yellow text-3xl mb-6 group-hover:scale-110 transition-transform border border-cyber-yellow/30">
+                        <i class="fa-solid fa-baby-carriage"></i>
+                    </div>
+                    <h3 class="font-display text-xl font-bold mb-3 text-white">MINI QUEENS</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-4">Premium childcare with educational activities. Work out knowing your princess is safe.</p>
+                    <a href="#" class="text-cyber-yellow text-sm font-bold flex items-center gap-2 group-hover:gap-3 transition-all">Learn More <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <!-- Service 4 -->
+                <div class="queen-card bg-gray-900/50 backdrop-blur p-8 rounded-3xl relative overflow-hidden group reveal" style="transition-delay: 300ms;">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-electric-cyan/20 rounded-full blur-3xl group-hover:bg-electric-cyan/40 transition-all"></div>
+                    <div class="w-16 h-16 bg-electric-cyan/20 rounded-2xl flex items-center justify-center text-electric-cyan text-3xl mb-6 group-hover:scale-110 transition-transform border border-electric-cyan/30">
+                        <i class="fa-solid fa-champagne-glasses"></i>
+                    </div>
+                    <h3 class="font-display text-xl font-bold mb-3 text-white">QUEEN EVENTS</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-4">Monthly mixers, fashion shows, and empowerment workshops. Network with your tribe.</p>
+                    <a href="#" class="text-electric-cyan text-sm font-bold flex items-center gap-2 group-hover:gap-3 transition-all">Learn More <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Membership Plans -->
+    <section id="plans" class="py-24 bg-midnight relative overflow-hidden">
+        <!-- Background Elements -->
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+            <div class="absolute top-1/4 left-0 w-96 h-96 bg-neon-pink/10 rounded-full blur-3xl"></div>
+            <div class="absolute bottom-1/4 right-0 w-96 h-96 bg-electric-purple/10 rounded-full blur-3xl"></div>
+        </div>
+
+        <div class="container mx-auto px-6 lg:px-12 relative z-10">
+            <div class="text-center mb-16 reveal">
+                <span class="text-electric-cyan font-bold tracking-[0.3em] text-sm uppercase">Choose Your Crown</span>
+                <h2 class="font-display text-4xl md:text-6xl font-black mt-2 mb-4">
+                    JOIN THE <span class="gradient-text">DYNASTY</span>
+                </h2>
+                
+                <!-- Toggle -->
+                <div class="flex items-center justify-center gap-4 mt-8 bg-gray-900/50 inline-flex px-6 py-2 rounded-full border border-gray-800">
+                    <span class="text-sm font-bold text-white" id="monthly-label">MONTHLY</span>
+                    <button id="billing-toggle" class="w-14 h-7 bg-gray-800 rounded-full p-1 relative transition-colors duration-300 border border-gray-700">
+                        <div id="toggle-circle" class="w-5 h-5 bg-neon-pink rounded-full shadow-[0_0_10px_rgba(255,0,110,0.8)] transform transition-transform duration-300 translate-x-0"></div>
+                    </button>
+                    <span class="text-sm font-bold text-gray-500" id="yearly-label">YEARLY <span class="text-neon-pink text-xs ml-1">-20%</span></span>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8 max-w-6xl mx-auto items-center">
+                <!-- Princess Plan -->
+                <div class="queen-card bg-gray-900/80 backdrop-blur rounded-3xl p-8 border border-gray-800 reveal">
+                    <div class="text-center mb-8">
+                        <h3 class="font-display text-2xl font-bold text-gray-300 mb-2">PRINCESS</h3>
+                        <p class="text-gray-500 text-sm">Start your journey</p>
+                    </div>
+                    <div class="text-center mb-8">
+                        <span class="text-5xl font-display font-black text-white price-display" data-monthly="49" data-yearly="39">$49</span>
+                        <span class="text-gray-500 billing-period">/mo</span>
+                    </div>
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-center gap-3 text-gray-300 text-sm">
+                            <i class="fa-solid fa-check text-neon-pink"></i> Gym Floor Access
+                        </li>
+                        <li class="flex items-center gap-3 text-gray-300 text-sm">
+                            <i class="fa-solid fa-check text-neon-pink"></i> Locker Room Access
+                        </li>
+                        <li class="flex items-center gap-3 text-gray-300 text-sm">
+                            <i class="fa-solid fa-check text-neon-pink"></i> 2 Guest Passes/mo
+                        </li>
+                        <li class="flex items-center gap-3 text-gray-600 text-sm line-through">
+                            <i class="fa-solid fa-xmark"></i> Group Classes
+                        </li>
+                    </ul>
+                    <button class="w-full py-3 rounded-full border-2 border-gray-600 text-gray-300 font-bold hover:border-neon-pink hover:text-neon-pink transition-all">
+                        SELECT PLAN
+                    </button>
+                </div>
+
+                <!-- Queen Plan (Featured) -->
+                <div class="queen-card bg-gradient-to-b from-gray-900 to-black rounded-3xl p-8 border-2 border-neon-pink relative transform lg:scale-110 shadow-[0_0_50px_rgba(255,0,110,0.3)] reveal">
+                    <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-neon-pink text-white px-4 py-1 rounded-full text-xs font-bold tracking-wider shadow-[0_0_20px_rgba(255,0,110,0.8)]">
+                        MOST POPULAR
+                    </div>
+                    <div class="text-center mb-8">
+                        <h3 class="font-display text-3xl font-bold text-white mb-2">QUEEN</h3>
+                        <p class="text-gray-400 text-sm">Rule the kingdom</p>
+                    </div>
+                    <div class="text-center mb-8">
+                        <span class="text-6xl font-display font-black gradient-text price-display" data-monthly="89" data-yearly="71">$89</span>
+                        <span class="text-gray-400 billing-period">/mo</span>
+                    </div>
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-center gap-3 text-white text-sm">
+                            <i class="fa-solid fa-check text-neon-pink"></i> 24/7 Access
+                        </li>
+                        <li class="flex items-center gap-3 text-white text-sm">
+                            <i class="fa-solid fa-check text-neon-pink"></i> Unlimited Classes
+                        </li>
+                        <li class="flex items-center gap-3 text-white text-sm">
+                            <i class="fa-solid fa-check text-neon-pink"></i> Sauna & Cryo
+                        </li>
+                        <li class="flex items-center gap-3 text-white text-sm">
+                            <i class="fa-solid fa-check text-neon-pink"></i> 2 PT Sessions/mo
+                        </li>
+                        <li class="flex items-center gap-3 text-white text-sm">
+                            <i class="fa-solid fa-check text-neon-pink"></i> Nutrition Plan
+                        </li>
+                    </ul>
+                    <button class="w-full py-4 rounded-full bg-neon-pink text-white font-bold hover:bg-hot-magenta transition-all shadow-[0_0_30px_rgba(255,0,110,0.6)] btn-neon">
+                        CLAIM CROWN
+                    </button>
+                </div>
+
+                <!-- Empress Plan -->
+                <div class="queen-card bg-gray-900/80 backdrop-blur rounded-3xl p-8 border border-gray-800 reveal">
+                    <div class="text-center mb-8">
+                        <h3 class="font-display text-2xl font-bold text-queen-gold mb-2">EMPRESS</h3>
+                        <p class="text-gray-500 text-sm">Ultimate luxury</p>
+                    </div>
+                    <div class="text-center mb-8">
+                        <span class="text-5xl font-display font-black text-queen-gold price-display" data-monthly="149" data-yearly="119">$149</span>
+                        <span class="text-gray-500 billing-period">/mo</span>
+                    </div>
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-center gap-3 text-gray-300 text-sm">
+                            <i class="fa-solid fa-check text-queen-gold"></i> All Queen Benefits
+                        </li>
+                        <li class="flex items-center gap-3 text-gray-300 text-sm">
+                            <i class="fa-solid fa-check text-queen-gold"></i> Weekly Massage
+                        </li>
+                        <li class="flex items-center gap-3 text-gray-300 text-sm">
+                            <i class="fa-solid fa-check text-queen-gold"></i> Private Locker
+                        </li>
+                        <li class="flex items-center gap-3 text-gray-300 text-sm">
+                            <i class="fa-solid fa-check text-queen-gold"></i> Guest Privileges
+                        </li>
+                    </ul>
+                    <button class="w-full py-3 rounded-full border-2 border-queen-gold text-queen-gold font-bold hover:bg-queen-gold hover:text-black transition-all">
+                        SELECT PLAN
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Marquee -->
+    <section class="py-20 bg-deep-void overflow-hidden border-y border-gray-800">
+        <div class="container mx-auto px-6 mb-12 text-center reveal">
+            <h2 class="font-display text-3xl md:text-4xl font-bold">
+                <span class="text-white">HEAR FROM THE </span>
+                <span class="text-neon-pink neon-text-pink">COURT</span>
+            </h2>
+        </div>
+        
+        <div class="relative w-full overflow-hidden">
+            <div class="flex gap-6 animate-[float_30s_linear_infinite] w-max hover:pause">
+                <!-- Review Cards -->
+                <div class="w-80 bg-gray-900/50 border border-gray-800 p-6 rounded-2xl flex-shrink-0 hover:border-neon-pink transition-colors">
+                    <div class="flex items-center gap-3 mb-4">
+                        <img src="https://randomuser.me/api/portraits/women/44.jpg" class="w-12 h-12 rounded-full border-2 border-neon-pink" alt="User">
+                        <div>
+                            <h4 class="font-bold text-white">Destiny K.</h4>
+                            <div class="text-neon-pink text-xs">
+                                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-sm">"AbbaQueens changed my life. The energy here is unmatched—I've never felt more empowered!"</p>
+                </div>
+
+                <div class="w-80 bg-gray-900/50 border border-gray-800 p-6 rounded-2xl flex-shrink-0 hover:border-electric-purple transition-colors">
+                    <div class="flex items-center gap-3 mb-4">
+                        <img src="https://randomuser.me/api/portraits/women/68.jpg" class="w-12 h-12 rounded-full border-2 border-electric-purple" alt="User">
+                        <div>
+                            <h4 class="font-bold text-white">Monica R.</h4>
+                            <div class="text-electric-purple text-xs">
+                                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-sm">"Finally a gym where I can lift heavy without harassment. The Iron Throne is MY zone."</p>
+                </div>
+
+                <div class="w-80 bg-gray-900/50 border border-gray-800 p-6 rounded-2xl flex-shrink-0 hover:border-cyber-yellow transition-colors">
+                    <div class="flex items-center gap-3 mb-4">
+                        <img src="https://randomuser.me/api/portraits/women/12.jpg" class="w-12 h-12 rounded-full border-2 border-cyber-yellow" alt="User">
+                        <div>
+                            <h4 class="font-bold text-white">Zara T.</h4>
+                            <div class="text-cyber-yellow text-xs">
+                                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-sm">"The classes are fire! Twerk fitness is my new obsession. Queens only indeed!"</p>
+                </div>
+
+                <div class="w-80 bg-gray-900/50 border border-gray-800 p-6 rounded-2xl flex-shrink-0 hover:border-electric-cyan transition-colors">
+                    <div class="flex items-center gap-3 mb-4">
+                        <img src="https://randomuser.me/api/portraits/women/33.jpg" class="w-12 h-12 rounded-full border-2 border-electric-cyan" alt="User">
+                        <div>
+                            <h4 class="font-bold text-white">Jessica W.</h4>
+                            <div class="text-electric-cyan text-xs">
+                                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-sm">"Childcare is a game changer. I can workout knowing my daughter is having fun too."</p>
+                </div>
+
+                <div class="w-80 bg-gray-900/50 border border-gray-800 p-6 rounded-2xl flex-shrink-0 hover:border-neon-pink transition-colors">
+                    <div class="flex items-center gap-3 mb-4">
+                        <img src="https://randomuser.me/api/portraits/women/90.jpg" class="w-12 h-12 rounded-full border-2 border-neon-pink" alt="User">
+                        <div>
+                            <h4 class="font-bold text-white">Amara O.</h4>
+                            <div class="text-neon-pink text-xs">
+                                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-sm">"The neon vibes are everything. I actually look forward to coming here. Best decision ever!"</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section id="contact" class="py-24 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-neon-pink/20 via-transparent to-electric-purple/20"></div>
+        <div class="absolute inset-0 cyber-grid opacity-30"></div>
+        
+        <div class="container mx-auto px-6 lg:px-12 relative z-10 text-center">
+            <h2 class="font-display text-4xl md:text-6xl lg:text-7xl font-black mb-6 reveal">
+                <span class="text-white">READY TO </span>
+                <span class="neon-text-pink">REIGN?</span>
+            </h2>
+            <p class="text-gray-300 text-lg mb-10 max-w-2xl mx-auto reveal">
+                Join 1000+ queens who have claimed their throne. Your first week is free—no crown required.
+            </p>
+            
+            <form class="max-w-lg mx-auto reveal">
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <input type="email" placeholder="Enter your email" class="flex-1 px-6 py-4 bg-gray-900/80 border border-gray-700 rounded-full text-white placeholder-gray-500 focus:outline-none focus:border-neon-pink focus:shadow-[0_0_20px_rgba(255,0,110,0.3)] transition-all">
+                    <button type="button" class="px-8 py-4 bg-neon-pink text-white font-bold rounded-full hover:bg-hot-magenta transition-all shadow-[0_0_30px_rgba(255,0,110,0.6)] btn-neon whitespace-nowrap">
+                        GET ACCESS
+                    </button>
+                </div>
+            </form>
+            
+            <p class="text-gray-500 text-xs mt-4">By joining, you agree to rule with confidence.</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black border-t border-gray-900 pt-16 pb-8">
+        <div class="container mx-auto px-6 lg:px-12">
+            <div class="grid md:grid-cols-4 gap-12 mb-12">
+                <div class="col-span-1 md:col-span-1">
+                    <a href="#" class="font-display text-2xl font-black tracking-wider flex items-center gap-2 mb-4">
+                        <span class="text-neon-pink">♛</span>
+                        <span class="gradient-text">ABBAQUEENS</span>
+                    </a>
+                    <p class="text-gray-500 text-sm leading-relaxed">
+                        The ultimate sanctuary for women who refuse to apologize for their strength.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-4 tracking-wider">KINGDOM</h4>
+                    <ul class="space-y-2 text-sm text-gray-500">
+                        <li><a href="#" class="hover:text-neon-pink transition-colors">About Us</a></li>
+                        <li><a href="#" class="hover:text-neon-pink transition-colors">Facilities</a></li>
+                        <li><a href="#" class="hover:text-neon-pink transition-colors">Classes</a></li>
+                        <li><a href="#" class="hover:text-neon-pink transition-colors">Trainers</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-4 tracking-wider">SUPPORT</h4>
+                    <ul class="space-y-2 text-sm text-gray-500">
+                        <li><a href="#" class="hover:text-neon-pink transition-colors">Contact</a></li>
+                        <li><a href="#" class="hover:text-neon-pink transition-colors">FAQ</a></li>
+                        <li><a href="#" class="hover:text-neon-pink transition-colors">Careers</a></li>
+                        <li><a href="#" class="hover:text-neon-pink transition-colors">Privacy</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-4 tracking-wider">FOLLOW THE CROWN</h4>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center text-neon-pink hover:bg-neon-pink hover:text-white transition-all border border-gray-800 hover:border-neon-pink">
+                            <i class="fa-brands fa-instagram"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center text-electric-purple hover:bg-electric-purple hover:text-white transition-all border border-gray-800 hover:border-electric-purple">
+                            <i class="fa-brands fa-tiktok"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center text-cyber-yellow hover:bg-cyber-yellow hover:text-black transition-all border border-gray-800 hover:border-cyber-yellow">
+                            <i class="fa-brands fa-youtube"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-900 pt-8 text-center">
+                <p class="text-gray-600 text-xs">&copy; 2024 AbbaQueens. All rights reserved. Rule your body.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Loader
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const loader = document.getElementById('loader');
+                loader.style.opacity = '0';
+                setTimeout(() => {
+                    loader.style.display = 'none';
+                }, 500);
+            }, 1500);
+        });
+
+        // Mobile Menu
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        menuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Navbar Scroll
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('py-2');
+                navbar.classList.remove('py-4');
+            } else {
+                navbar.classList.add('py-4');
+                navbar.classList.remove('py-2');
+            }
+        });
+
+        // Intersection Observer
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Facility Tabs
+        const facilityBtns = document.querySelectorAll('.facility-btn');
+        const facilityContents = document.querySelectorAll('.facility-content');
+
+        facilityBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                facilityBtns.forEach(b => {
+                    b.classList.remove('border-neon-pink', 'bg-neon-pink/10');
+                    b.classList.add('border-gray-800', 'bg-gray-900/50');
+                });
+                
+                btn.classList.remove('border-gray-800', 'bg-gray-900/50');
+                btn.classList.add('border-neon-pink', 'bg-neon-pink/10');
+
+                const targetId = btn.getAttribute('data-target');
+                
+                facilityContents.forEach(content => {
+                    if(content.id === targetId) {
+                        content.classList.remove('opacity-0', 'z-0');
+                        content.classList.add('opacity-100', 'z-10');
+                    } else {
+                        content.classList.remove('opacity-100', 'z-10');
+                        content.classList.add('opacity-0', 'z-0');
+                    }
+                });
+            });
+        });
+
+        // Pricing Toggle
+        const toggleBtn = document.getElementById('billing-toggle');
+        const toggleCircle = document.getElementById('toggle-circle');
+        const monthlyLabel = document.getElementById('monthly-label');
+        const yearlyLabel = document.getElementById('yearly-label');
+        const prices = document.querySelectorAll('.price-display');
+        const periods = document.querySelectorAll('.billing-period');
+        
+        let isYearly = false;
+
+        toggleBtn.addEventListener('click', () => {
+            isYearly = !isYearly;
+            
+            if (isYearly) {
+                toggleCircle.classList.add('translate-x-7');
+                toggleCircle.classList.remove('translate-x-0');
+                monthlyLabel.classList.replace('text-white', 'text-gray-500');
+                yearlyLabel.classList.replace('text-gray-500', 'text-white');
+                
+                prices.forEach(price => {
+                    price.textContent = '$' + price.getAttribute('data-yearly');
+                });
+                periods.forEach(p => p.textContent = '/mo (billed yearly)');
+            } else {
+                toggleCircle.classList.remove('translate-x-7');
+                toggleCircle.classList.add('translate-x-0');
+                yearlyLabel.classList.replace('text-white', 'text-gray-500');
+                monthlyLabel.classList.replace('text-gray-500', 'text-white');
+                
+                prices.forEach(price => {
+                    price.textContent = '$' + price.getAttribute('data-monthly');
+                });
+                periods.forEach(p => p.textContent = '/mo');
+            }
+        });
+
+        // Smooth Scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                mobileMenu.classList.add('hidden');
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
